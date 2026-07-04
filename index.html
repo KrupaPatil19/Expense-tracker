@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Cash — Legit Personal Expense Tracker & Analytics</title>
+    
+    <!-- Meta Descriptions for SEO -->
+    <meta name="description" content="Campus Cash is a premium personal expense tracker dashboard with visual category analytics, monthly budget tracking, and real-time transaction ledger updates.">
+    
+    <!-- Google Font & Lucide Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        
+        <!-- Header Section -->
+        <header>
+            <div class="logo-section">
+                <span class="logo-icon">💳</span>
+                <h1>Campus Cash</h1>
+            </div>
+            <div class="status-badge" id="serverStatus">
+                <span class="status-dot"></span>
+                <span>Live Database</span>
+            </div>
+        </header>
+
+        <!-- Summary Metrics Dashboard -->
+        <section class="metrics-grid" aria-label="Financial Summary metrics">
+            <!-- Balance Metric Card -->
+            <div class="metric-card balance" id="balanceCard">
+                <div class="metric-header">
+                    <span>NET BALANCE</span>
+                    <i data-lucide="wallet" class="metric-icon"></i>
+                </div>
+                <div class="metric-value" id="balance">₹0.00</div>
+                <div class="metric-sub">Total savings overview</div>
+            </div>
+
+            <!-- Income Metric Card -->
+            <div class="metric-card income">
+                <div class="metric-header">
+                    <span>TOTAL INCOME</span>
+                    <i data-lucide="trending-up" class="metric-icon"></i>
+                </div>
+                <div class="metric-value" id="income">₹0.00</div>
+                <div class="metric-sub">Accumulated earnings</div>
+            </div>
+
+            <!-- Expense Metric Card -->
+            <div class="metric-card expenses">
+                <div class="metric-header">
+                    <span>TOTAL EXPENSES</span>
+                    <i data-lucide="trending-down" class="metric-icon"></i>
+                </div>
+                <div class="metric-value" id="expenses">₹0.00</div>
+                <div class="metric-sub">Accumulated spendings</div>
+            </div>
+
+            <!-- Budget Metric Card -->
+            <div class="metric-card budget-metric">
+                <div class="metric-header">
+                    <span>BUDGET LIMIT</span>
+                    <i data-lucide="target" class="metric-icon"></i>
+                </div>
+                <div class="metric-value" id="budgetLimit">₹0.00</div>
+                <div class="metric-sub">Monthly ceiling limit</div>
+            </div>
+        </section>
+
+        <!-- Main Dashboard Split Grid -->
+        <main class="dashboard-grid">
+            
+            <!-- Left Grid: Entry Forms & Target Tracker -->
+            <section class="grid-left" aria-label="Forms and budget targets">
+                
+                <!-- Card: Add Transaction -->
+                <div class="panel">
+                    <h2 class="panel-title">
+                        <i data-lucide="plus-circle" style="color: var(--accent-indigo)"></i>
+                        New Ledger Entry
+                    </h2>
+                    
+                    <!-- Segment switch between income & expense -->
+                    <div class="type-switcher" role="group" aria-label="Transaction Type Selection">
+                        <button type="button" class="type-btn" data-type="income">💰 Income</button>
+                        <button type="button" class="type-btn active" data-type="expense">💸 Expense</button>
+                    </div>
+
+                    <!-- Add Transaction Form -->
+                    <form id="transactionForm" onsubmit="event.preventDefault(); addTransaction();">
+                        <div class="form-group">
+                            <label class="form-label" for="amount">Amount (INR)</label>
+                            <div class="input-wrapper">
+                                <span class="input-icon">₹</span>
+                                <input type="number" id="amount" class="form-input" placeholder="0.00" step="0.01" min="0.01" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="category">Category allocation</label>
+                            <div class="input-wrapper">
+                                <i data-lucide="grid" class="input-icon"></i>
+                                <select id="category" class="form-input" required></select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="note">Short description</label>
+                            <div class="input-wrapper">
+                                <i data-lucide="file-text" class="input-icon"></i>
+                                <input type="text" id="note" class="form-input" placeholder="e.g. Hostels snacks, Rent payment" maxlength="60" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label" for="date">Ledger entry date</label>
+                            <div class="input-wrapper">
+                                <i data-lucide="calendar" class="input-icon"></i>
+                                <input type="date" id="date" class="form-input" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn" id="addTransactionBtn">
+                            <i data-lucide="plus-circle"></i>
+                            Add Transaction
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Card: Budget Planner tracker -->
+                <div class="panel">
+                    <h2 class="panel-title">
+                        <i data-lucide="sliders" style="color: var(--accent-cyan)"></i>
+                        Monthly Budget Target
+                    </h2>
+                    
+                    <!-- Progress bar -->
+                    <div class="budget-progress-container">
+                        <div class="budget-stats">
+                            <span>Spent: <strong id="budgetSpent">₹0.00</strong></span>
+                            <span id="budgetPct">0%</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="budgetBarFill"></div>
+                        </div>
+                    </div>
+
+                    <!-- Change limit form -->
+                    <form id="budgetForm" onsubmit="event.preventDefault(); updateBudget();" class="budget-update-form">
+                        <input type="number" id="newBudgetInput" class="form-input" placeholder="Update limit" min="0" step="1" required style="padding-left: 1rem;">
+                        <button type="submit" class="btn btn-secondary">Set Target</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Right Grid: Visual Charts & Transaction tables -->
+            <section class="grid-right" aria-label="Data visualisations and tables">
+                
+                <!-- Card: Chart breakdown -->
+                <div class="panel" id="chartCard">
+                    <h2 class="panel-title">
+                        <i data-lucide="pie-chart" style="color: var(--accent-purple)"></i>
+                        Expense Allocation
+                    </h2>
+                    
+                    <!-- Chart canvas wrapper -->
+                    <div class="chart-container">
+                        <canvas id="expenseChart"></canvas>
+                        
+                        <!-- Empty chart fallback state -->
+                        <div class="empty-state" id="emptyChartState">
+                            <i data-lucide="bar-chart-2" class="empty-state-icon"></i>
+                            <p>No expenses listed to aggregate charts</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card: Transaction Ledger -->
+                <div class="panel">
+                    <h2 class="panel-title">
+                        <i data-lucide="list" style="color: #6366f1"></i>
+                        Recent Activity Ledger
+                    </h2>
+
+                    <!-- Filter panel search bar -->
+                    <div class="filter-bar">
+                        <div class="input-wrapper" style="flex: 1;">
+                            <i data-lucide="search" class="input-icon"></i>
+                            <input type="text" id="searchInput" class="form-input search-input filter-input" placeholder="Search entries..." oninput="render()">
+                        </div>
+                        <select id="filterType" class="filter-input" onchange="render()">
+                            <option value="all">All Types</option>
+                            <option value="income">Income Only</option>
+                            <option value="expense">Expenses Only</option>
+                        </select>
+                        <select id="filterCategory" class="filter-input" onchange="render()">
+                            <option value="all">All Categories</option>
+                            <!-- Expenses -->
+                            <option value="Food">🍔 Food & Dining</option>
+                            <option value="Entertainment">🎬 Entertainment</option>
+                            <option value="Rent">🏠 Rent & Living</option>
+                            <option value="Transport">🚗 Transport</option>
+                            <option value="Utilities">💡 Utilities & Bills</option>
+                            <option value="Shopping">🛍️ Shopping</option>
+                            <option value="Academics">📚 Books & Academics</option>
+                            <option value="Other_Expense">📦 Other Expenses</option>
+                            <!-- Income -->
+                            <option value="Salary">💰 Salary</option>
+                            <option value="Freelance">💻 Freelance</option>
+                            <option value="Investments">📈 Investments</option>
+                            <option value="Grants">🎓 Grants / Pocket Money</option>
+                            <option value="Other_Income">🎁 Other Income</option>
+                        </select>
+                    </div>
+
+                    <!-- Scrollable table container -->
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Category</th>
+                                    <th>Description</th>
+                                    <th>Amount</th>
+                                    <th style="width: 50px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionTable">
+                                <!-- Dynamic entries go here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Chart.js CDN, Lucide CDN, and app logic JS -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="app.js" defer></script>
+</body>
+</html>
